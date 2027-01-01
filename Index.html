@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Générateur de Cartons de Loto</title>
+    <style>
+        :root {
+            --bg-color: #f4f6f9;
+            --text-color: #1e293b;
+            --card-bg: #ffffff;
+            --card-border: #cbd5e1;
+            --empty-cell: #e2e8f0;
+            --accent-color: #2563eb;
+            --accent-hover: #1d4ed8;
+            --marked-bg: #ef4444;
+            --marked-text: #ffffff;
+            --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        }
+
+        body.dark-mode {
+            --bg-color: #0f172a;
+            --text-color: #f8fafc;
+            --card-bg: #1e293b;
+            --card-border: #334155;
+            --empty-cell: #0f172a;
+            --accent-color: #3b82f6;
+            --accent-hover: #60a5fa;
+            --marked-bg: #dc2626;
+            --marked-text: #ffffff;
+            --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.5);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            transition: background-color 0.25s, color 0.25s;
+            padding: 2rem 1rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        header {
+            width: 100%;
+            max-width: 850px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        h1 {
+            font-size: 1.75rem;
+            font-weight: 700;
+        }
+
+        .controls {
+            display: flex;
+            gap: 0.75rem;
+        }
+
+        button {
+            padding: 0.65rem 1.25rem;
+            border: none;
+            border-radius: 8px;
+            font-size: 0.95rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.2s, transform 0.1s;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            touch-action: manipulation;
+        }
+
+        button:active {
+            transform: scale(0.97);
+        }
+
+        .btn-primary {
+            background-color: var(--accent-color);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background-color: var(--accent-hover);
+        }
+
+        .btn-secondary {
+            background-color: var(--card-bg);
+            color: var(--text-color);
+            border: 1px solid var(--card-border);
+        }
+
+        .btn-secondary:hover {
+            border-color: var(--accent-color);
+        }
+
+        .cards-container {
+            width: 100%;
+            max-width: 850px;
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+
+        .loto-card {
+            background-color: var(--card-bg);
+            border: 2px solid var(--card-border);
+            border-radius: 12px;
+            padding: 1rem;
+            box-shadow: var(--shadow);
+            transition: background-color 0.25s, border-color 0.25s;
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 0.75rem;
+            font-size: 0.85rem;
+            font-weight: 600;
+            opacity: 0.75;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(9, 1fr);
+            grid-template-rows: repeat(3, 1fr);
+            gap: 6px;
+        }
+
+        .cell {
+            aspect-ratio: 1.2 / 1;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 1.4rem;
+            font-weight: 700;
+            border-radius: 6px;
+            border: 1px solid var(--card-border);
+            user-select: none;
+            -webkit-user-select: none;
+            transition: background-color 0.15s, color 0.15s;
+        }
+
+        .cell.empty {
+            background-color: var(--empty-cell);
+            border-color: transparent;
+        }
+
+        .cell.number {
+            cursor: pointer;
+            touch-action: manipulation;
+        }
+
+        .cell.number:hover {
+            border-color: var(--accent-color);
+        }
+
+        .cell.number.marked {
+            background-color: var(--marked-bg);
+            color: var(--marked-text);
+            border-color: var(--marked-bg);
+        }
+
+        @media (max-width: 600px) {
+            .cell {
+                font-size: 1.1rem;
+                aspect-ratio: 1 / 1;
+            }
+            .grid {
+                gap: 4px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>&#127921; Mes Cartons de Loto</h1>
+        <div class="controls">
+            <button type="button" class="btn-primary" onclick="genererCartons()">&#128260; Régénérer</button>
+            <button type="button" class="btn-secondary" id="btn-theme" onclick="basculerTheme()">&#127769; Mode Sombre</button>
+        </div>
+    </header>
+
+    <main class="cards-container" id="cards-container"></main>
+
+    <script>
+        function basculerTheme() {
+            var isDark = document.body.classList.toggle('dark-mode');
+            var btn = document.getElementById('btn-theme');
+            if (isDark) {
+                btn.innerHTML = '&#9728;&#65039; Mode Clair';
+            } else {
+                btn.innerHTML = '&#127769; Mode Sombre';
+            }
+        }
+
+        function melanger(tableau) {
+            var copie = tableau.slice();
+            for (var i = copie.length - 1; i > 0; i--) {
+                var j = Math.floor(Math.random() * (i + 1));
+                var temp = copie[i];
+                copie[i] = copie[j];
+                copie[j] = temp;
+            }
+            return copie;
+        }
+
+        function creerMatriceCarton() {
+            var valide = false;
+            var disposition;
+
+            while (!valide) {
+                disposition = [
+                    [0, 0, 0, 0, 0, 0, 0, 0, 0],
+                    [0, 0, 0, 0, 0, 0, 0, 0, 0],
+                    [0, 0, 0, 0, 0, 0, 0, 0, 0]
+                ];
+                var compteColonnes = [0, 0, 0, 0, 0, 0, 0, 0, 0];
+
+                for (var r = 0; r < 3; r++) {
+                    var cols = melanger([0, 1, 2, 3, 4, 5, 6, 7, 8]).slice(0, 5);
+                    for (var k = 0; k < cols.length; k++) {
+                        var c = cols[k];
+                        disposition[r][c] = 1;
+                        compteColonnes[c]++;
+                    }
+                }
+
+                valide = true;
+                for (var c = 0; c < 9; c++) {
+                    if (compteColonnes[c] === 0) {
+                        valide = false;
+                        break;
+                    }
+                }
+            }
+
+            var matrice = [
+                [null, null, null, null, null, null, null, null, null],
+                [null, null, null, null, null, null, null, null, null],
+                [null, null, null, null, null, null, null, null, null]
+            ];
+
+            for (var c = 0; c < 9; c++) {
+                var min = (c === 0) ? 1 : c * 10;
+                var max = (c === 8) ? 90 : c * 10 + 9;
+                var reserve = [];
+                for (var n = min; n <= max; n++) {
+                    reserve.push(n);
+                }
+
+                var besoin = 0;
+                for (var r = 0; r < 3; r++) {
+                    if (disposition[r][c] === 1) besoin++;
+                }
+
+                var choisis = melanger(reserve).slice(0, besoin).sort(function(a, b) {
+                    return a - b;
+                });
+
+                var index = 0;
+                for (var r = 0; r < 3; r++) {
+                    if (disposition[r][c] === 1) {
+                        matrice[r][c] = choisis[index++];
+                    }
+                }
+            }
+
+            return matrice;
+        }
+
+        function cocherCase(element) {
+            element.classList.toggle('marked');
+        }
+
+        function genererCartons() {
+            var conteneur = document.getElementById('cards-container');
+            var html = '';
+
+            for (var i = 1; i <= 3; i++) {
+                var matrice = creerMatriceCarton();
+                var serie = Math.floor(100000 + Math.random() * 900000);
+
+                html += '<div class="loto-card">';
+                html += '<div class="card-header"><span>Carton N&deg; ' + i + '</span><span>S&eacute;rie #' + serie + '</span></div>';
+                html += '<div class="grid">';
+
+                for (var r = 0; r < 3; r++) {
+                    for (var c = 0; c < 9; c++) {
+                        var valeur = matrice[r][c];
+                        if (valeur === null) {
+                            html += '<div class="cell empty"></div>';
+                        } else {
+                            html += '<div class="cell number" onclick="cocherCase(this)">' + valeur + '</div>';
+                        }
+                    }
+                }
+
+                html += '</div></div>';
+            }
+
+            conteneur.innerHTML = html;
+        }
+
+        genererCartons();
+    </script>
+</body>
+</html>
